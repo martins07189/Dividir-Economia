@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Economia &amp; Gestão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- INPUT OCULTO PARA TROCAR FOTO DE PERFIL -->
+  <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)">
+
+  <!-- ECRÃ 1: LOGIN / CRIAR CONTA -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-box" role="region" aria-label="Autenticação">
+      <div class="auth-header">
+        <div class="server-badge">
+          <img src="assets/logo.png" alt="Logótipo da plataforma Economia & Gestão">
+        </div>
+        <h1 id="auth-title">Iniciar Sessão</h1>
+        <p id="auth-subtitle">Entra na tua conta ou cria uma nova</p>
+      </div>
+
+      <div class="auth-switch" role="tablist" aria-label="Modo de autenticação">
+        <button type="button" id="switch-login-btn" class="auth-switch-btn active" role="tab" aria-selected="true" onclick="setAuthMode('login')">Entrar</button>
+        <button type="button" id="switch-register-btn" class="auth-switch-btn" role="tab" aria-selected="false" onclick="setAuthMode('register')">Criar Conta</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="input-group">
+          <label for="auth-username">UTILIZADOR</label>
+          <input type="text" id="auth-username" placeholder="Utilizador" required autocomplete="off">
+        </div>
+        <div class="input-group hidden" id="register-tag-group">
+          <label for="auth-tag">TAG (#0000)</label>
+          <input type="text" id="auth-tag" maxlength="5" placeholder="#0000" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label for="auth-password">PALAVRA-PASSE</label>
+          <input type="password" id="auth-password" placeholder="Palavra-passe" required>
+        </div>
+        <p id="auth-error" class="error-msg hidden" role="alert"></p>
+        <button type="submit" id="auth-submit-btn" class="btn-primary full-width">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ECRÃ 2: PAINEL DE ECONOMIAS -->
+  <div id="economy-screen" class="panel-shell hidden">
+    <header class="panel-topbar">
+      <div class="panel-brand">
+        <span class="panel-brand-badge" aria-hidden="true">💰</span>
+        <div>
+          <div class="panel-brand-title">Painel de Economias</div>
+          <div class="panel-brand-sub">Gere os teus espaços, amigos e convites</div>
+        </div>
+      </div>
+      <div class="panel-topbar-right">
+        <span class="panel-user-pill" id="panel-username-pill">
+          <span class="panel-user-avatar clickable-avatar" id="panel-user-avatar" title="Clicar para mudar foto" onclick="triggerAvatarUpload()">U</span>
+          <strong id="panel-username-label"></strong>
+        </span>
+        <button type="button" class="btn-logout" onclick="logoutUser()">Sair</button>
+      </div>
+    </header>
+
+    <main class="panel-main">
+      <section class="panel-create-card" aria-label="Criar nova economia">
+        <div class="panel-create-copy">
+          <span class="eyebrow-tag">Novo espaço</span>
+          <h2>Criar Nova Economia</h2>
+          <p>Escolhe um emoji, um nome e cria um novo espaço com canal <strong>#geral</strong>.</p>
+        </div>
+        <form id="create-economy-form" class="panel-create-form">
+          <div class="emoji-picker-wrap">
+            <button type="button" class="emoji-trigger-btn" id="economy-emoji-btn" title="Escolher emoji" aria-label="Escolher emoji" onclick="toggleEconomyEmojiPicker()">💰</button>
+            <input type="hidden" id="economy-emoji-input" value="💰">
+            <div class="emoji-popover hidden" id="economy-emoji-popover">
+              <div class="emoji-popover-grid">
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('💰')">💰</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('💸')">💸</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('🔫')">🔫</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('🌿')">🌿</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('💎')">💎</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('🏦')">🏦</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('👑')">👑</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('🔥')">🔥</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('⚡')">⚡</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('🛡️')">🛡️</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('📦')">📦</button>
+                <button type="button" class="emoji-opt-btn" onclick="selectEconomyEmoji('🎯')">🎯</button>
+              </div>
+              <div class="emoji-custom-row">
+                <input type="text" id="economy-custom-emoji" maxlength="4" placeholder="Ou cola qualquer emoji..." oninput="if(this.value.trim()) selectEconomyEmoji(this.value.trim(), false)">
+              </div>
+            </div>
+          </div>
+
+          <input type="text" id="economy-name-input" placeholder="Nome da economia" required autocomplete="off">
+          <button type="submit" class="btn-green">+ Criar Economia</button>
+        </form>
+      </section>
+
+      <div class="panel-subbar">
+        <div class="auth-switch panel-tabs-switch" role="tablist" aria-label="Secções do painel">
+          <button type="button" id="panel-tab-economies" class="auth-switch-btn active" role="tab" aria-selected="true" onclick="switchEconomyPanelTab('economies')">Economias</button>
+          <button type="button" id="panel-tab-friends" class="auth-switch-btn" role="tab" aria-selected="false" onclick="switchEconomyPanelTab('friends')">Amigos &amp; Convites</button>
+        </div>
+      </div>
+
+      <section id="panel-economies-section" class="panel-list-section">
+        <div class="panel-list-header">
+          <h3>As Tuas Economias</h3>
+          <span id="economies-total-badge" class="panel-count-badge">0</span>
+        </div>
+        <div id="saved-economies-list" class="economy-cards-grid"></div>
+      </section>
+
+      <section id="panel-friends-section" class="panel-list-section hidden">
+        <div id="friends-panel-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ECRÃ 3: PAINEL PRINCIPAL DA ECONOMIA -->
+  <div id="app-screen" class="app-container hidden">
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar" aria-label="Navegação da economia">
+      <div class="server-header">
+        <span id="sidebar-economy-name" class="sidebar-title-text">💰 ECONOMIA</span>
+        <button type="button" class="btn-mini-ghost" title="Voltar ao painel de economias" onclick="openEconomySetup()">Painel</button>
+      </div>
+
+      <div class="sidebar-toolbar">
+        <button type="button" class="btn-primary full-width" onclick="openCategoryModal('add')">+ Adicionar Categoria</button>
+      </div>
+
+      <div class="channels-list" id="channels-list"></div>
+
+      <!-- PESSOAS NA ECONOMIA (CONVITE VIA AMIGOS) -->
+      <div class="members-box">
+        <div class="members-header">
+          <span class="members-title">PESSOAS</span>
+          <span id="members-count" class="members-count">0</span>
+        </div>
+        <div class="members-add-row">
+          <input type="text" id="member-name-input" placeholder="Utilizador" autocomplete="off">
+          <button type="button" class="btn-green members-add-btn" title="Convidar amigo" aria-label="Convidar amigo" onclick="addPerson()">+</button>
+        </div>
+        <div id="members-list" class="members-list"></div>
+      </div>
+
+      <!-- PERFIL EM BAIXO -->
+      <footer class="user-footer">
+        <div class="user-info">
+          <div id="user-avatar" class="avatar clickable-avatar" title="Clicar para mudar foto" onclick="triggerAvatarUpload()"></div>
+          <div>
+            <div id="current-username" class="username"></div>
+            <div class="status">Online</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn-logout" title="Terminar Sessão" onclick="logoutUser()">Sair</button>
+      </footer>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-hash" aria-hidden="true">#</span>
+          <h2 id="channel-title">geral</h2>
+          <span id="channel-type-badge" class="type-badge">economia</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="refresh-economy-btn" class="icon-theme-btn" title="Atualizar dados da economia" aria-label="Atualizar dados da economia" onclick="handleManualEconomyRefresh()">🔄</button>
+          <button id="theme-toggle-btn" class="icon-theme-btn" title="Trocar fundo (Preto / Branco)" aria-label="Trocar fundo" onclick="toggleTheme()">☀️</button>
+        </div>
+      </header>
+
+      <main id="content-area" class="content-scroll"></main>
+    </div>
+  </div>
+
+  <!-- JANELA PARA CRIAR OU RENOMEAR CANAL -->
+  <div id="channel-modal" class="ui-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="channel-modal-title" onclick="closeChannelModal(event)">
+    <div class="ui-modal-card" onclick="event.stopPropagation()">
+      <div class="ui-modal-header">
+        <h3 id="channel-modal-title">Criar Novo Canal</h3>
+        <button type="button" class="ui-modal-close" aria-label="Fechar" onclick="closeChannelModal()">&times;</button>
+      </div>
+
+      <form id="channel-modal-form">
+        <div class="input-group">
+          <label for="channel-modal-name">NOME DO CANAL</label>
+          <input type="text" id="channel-modal-name" placeholder="Nome do canal" required autocomplete="off">
+        </div>
+
+        <div id="channel-type-picker-group" class="input-group">
+          <label>TIPO DE CANAL</label>
+          <div class="type-choice-grid">
+            <button type="button" id="choice-type-chat" class="type-choice-btn active" onclick="selectChannelTypeChoice('chat')">
+              <span class="type-choice-icon">💬</span>
+              <span class="type-choice-title">Chat</span>
+              <span class="type-choice-desc">Mensagens de texto</span>
+            </button>
+            <button type="button" id="choice-type-print" class="type-choice-btn" onclick="selectChannelTypeChoice('print')">
+              <span class="type-choice-icon">📸</span>
+              <span class="type-choice-title">Prints</span>
+              <span class="type-choice-desc">Imagens e Ctrl+V</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ui-modal-actions">
+          <button type="button" class="btn-mini-ghost" style="padding:8px 14px; font-size:12.5px;" onclick="closeChannelModal()">Cancelar</button>
+          <button type="submit" id="channel-modal-submit" class="btn-green">Criar Canal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JANELA PARA CRIAR OU RENOMEAR CATEGORIA -->
+  <div id="category-modal" class="ui-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="category-modal-title" onclick="closeCategoryModal(event)">
+    <div class="ui-modal-card" onclick="event.stopPropagation()">
+      <div class="ui-modal-header">
+        <h3 id="category-modal-title">Nova Categoria</h3>
+        <button type="button" class="ui-modal-close" aria-label="Fechar" onclick="closeCategoryModal()">&times;</button>
+      </div>
+
+      <form id="category-modal-form">
+        <div class="input-group">
+          <label for="category-modal-name">NOME DA CATEGORIA</label>
+          <input type="text" id="category-modal-name" placeholder="Nome da categoria" required autocomplete="off">
+        </div>
+
+        <div class="ui-modal-actions">
+          <button type="button" class="btn-mini-ghost" style="padding:8px 14px; font-size:12.5px;" onclick="closeCategoryModal()">Cancelar</button>
+          <button type="submit" id="category-modal-submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PARA VER PRINT EM GRANDE -->
+  <div id="image-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Pré-visualização de imagem" onclick="closeImageModal()">
+    <span class="modal-close" aria-label="Fechar imagem">&times;</span>
+    <img id="modal-img" src="" alt="Print ampliada">
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/panel-extras.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
